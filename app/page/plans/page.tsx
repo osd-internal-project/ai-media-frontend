@@ -2,12 +2,13 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Segmented, Spin } from "antd";
+import { Segmented } from "antd";
 import PricingCards from "@/app/components/package/PricingCards";
 import PlanServices from "@/app/services/plan.service";
 import { TPlan, TPlanInterval } from "@/app/common/plan.type";
 import { axiosCore } from "@/app/lib/axios/axios";
 import { useOrganization } from "@/app/context/OrganizationContext";
+import { CardGridSkeleton } from "@/app/components/motion/LoadingShell";
 
 /** Where a purchase applies: the user's current org, or a brand-new org. */
 type BuyMode = "current" | "new";
@@ -114,8 +115,8 @@ export default function PlansPage() {
       </div>
 
       {loading ? (
-        <div className="flex h-72 items-center justify-center">
-          <Spin size="large" />
+        <div aria-busy="true">
+          <CardGridSkeleton count={3} minWidth={280} height={420} />
         </div>
       ) : (
         <PricingCards

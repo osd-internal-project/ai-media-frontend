@@ -10,7 +10,6 @@ import {
   message,
   Popconfirm,
   Space,
-  Spin,
   Table,
   Tag,
 } from "antd";
@@ -19,6 +18,8 @@ import type { ColumnsType } from "antd/es/table";
 import dayjs from "dayjs";
 import { TGroup } from "@/app/common/groups.type";
 import GroupsServices from "@/app/services/groups.service";
+import LoadingShell from "@/app/components/motion/LoadingShell";
+import { AnimatedRows, animatedTableComponents } from "@/app/components/motion/AnimatedTable";
 const UserManagementPage = () => {
   const [messageApi, contextHolder] = message.useMessage();
   const userServices = UserServices(axiosUser);
@@ -271,7 +272,7 @@ const UserManagementPage = () => {
   ];
 
   return (
-    <Spin spinning={loading}>
+    <LoadingShell loading={loading}>
       {contextHolder}
       <UsersSummaryPage getSummary={getSummary} />
       <UserFiltersPage
@@ -284,7 +285,9 @@ const UserManagementPage = () => {
         groups={getGroups}
         search={searchText}
       />
+      <AnimatedRows rows={getdata} rowKey={(row) => row.userId} pageSize={10}>
       <Table
+        components={animatedTableComponents}
         columns={columns}
         dataSource={getdata}
         rowKey="userId"
@@ -294,7 +297,8 @@ const UserManagementPage = () => {
         }}
         scroll={{ x: "max-content" }}
       />
-    </Spin>
+      </AnimatedRows>
+    </LoadingShell>
   );
 };
 

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Button, Result, Spin } from "antd";
+import { Button, Result, Skeleton } from "antd";
 import { Download } from "lucide-react";
 import { useParams } from "next/navigation";
 import type { IPublicPhotoEvent } from "@/app/common/photo-event.type";
@@ -85,7 +85,9 @@ const SharePhotoPage = () => {
         </div>
       </div>
       {loading ? (
-        <Spin size="large" style={{ marginTop: 80 }} />
+        <div aria-busy="true" style={{ width: "min(360px, 100%)", marginTop: 80 }}>
+          <Skeleton.Node active className="shell-card-skeleton" style={{ height: 480 }} />
+        </div>
       ) : !photo ? (
         <Result
           status="404"
@@ -104,7 +106,9 @@ const SharePhotoPage = () => {
           }
         />
       ) : !card ? (
-        <Spin size="large" style={{ marginTop: 80 }} />
+        <div aria-busy="true" style={{ width: "min(360px, 100%)", marginTop: 80 }}>
+          <Skeleton.Node active className="shell-card-skeleton" style={{ height: 480 }} />
+        </div>
       ) : (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element -- blob URL ของการ์ดที่ render บน canvas */}

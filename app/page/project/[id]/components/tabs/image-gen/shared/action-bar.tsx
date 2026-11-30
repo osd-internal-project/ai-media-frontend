@@ -8,6 +8,7 @@ import {
   DeleteOutlined,
 } from "@ant-design/icons";
 import { aiCaveColors } from "@/app/theme/themeConfig";
+import { FavoriteBurst } from "@/app/components/motion/Feedback";
 
 interface ActionBarProps {
   item: {
@@ -91,11 +92,13 @@ const ActionBar: React.FC<ActionBarProps> = ({
           size="middle"
           className="action-bar-btn like-btn"
           icon={
-            item.status ? (
+            <FavoriteBurst on={!!item.status}>
+            {item.status ? (
               <StarFilled style={{ color: "#fff", fontSize: 18 }} />
             ) : (
               <StarOutlined style={{ color: "#fff", fontSize: 18 }} />
-            )
+            )}
+            </FavoriteBurst>
           }
           onClick={(e) => {
             e.stopPropagation();

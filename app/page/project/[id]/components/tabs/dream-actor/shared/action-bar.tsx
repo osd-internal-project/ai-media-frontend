@@ -9,6 +9,7 @@ import {
 } from "@ant-design/icons";
 
 import { Message, VideoMessage } from "../chat-generate-dreamactor";
+import { FavoriteBurst } from "@/app/components/motion/Feedback";
 
 interface DreamActionBarProps {
   item: VideoMessage;
@@ -32,11 +33,13 @@ const DreamActionBar: FC<DreamActionBarProps> = ({
         <Button
           size="middle"
           icon={
-            item.status ? (
+            <FavoriteBurst on={!!item.status}>
+            {item.status ? (
               <StarFilled style={{ color: "#fff", fontSize: 18 }} />
             ) : (
               <StarOutlined style={{ color: "#fff", fontSize: 18 }} />
-            )
+            )}
+            </FavoriteBurst>
           }
           onClick={(e) => {
             e.stopPropagation();

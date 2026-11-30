@@ -162,3 +162,20 @@ img.private-sider-logo-mark {
     transform: none;
   }
 }
+
+/* Sliding selected tile (motion-spec 4.2): the pill paints the fill, the tile itself stays clear. */
+.sider-pill-host .osd-menu-padding .menu-icon-container,
+.sider-pill-host .osd-menu-padding .menu-text-label {
+	position: relative;
+	z-index: 1;
+}
+.sider-pill-host .osd-menu-padding .ant-menu-item-selected .menu-icon-container,
+.sider-pill-host .osd-menu-padding .ant-menu-item-selected:hover .menu-icon-container {
+	background: transparent;
+	box-shadow: none;
+}
+.sider-pill {
+	border-radius: 10px;
+	background: var(--sider-tile-fill);
+	box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--sider-accent) 45%, transparent);
+}

@@ -836,7 +836,9 @@ const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
       <div className="flex-1 min-h-0 relative">
         {loaded && blocks.length === 0 && (
           <div className="wf-empty">
-            <Sparkles size={28} color={palette.primary} />
+            <span className="empty-float">
+              <Sparkles size={28} color={palette.primary} />
+            </span>
             <div style={{ fontSize: 15, fontWeight: 600, color: palette.text }}>
               Start your workflow
             </div>

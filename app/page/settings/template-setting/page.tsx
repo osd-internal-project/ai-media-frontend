@@ -8,7 +8,6 @@ import {
   message,
   Modal,
   notification,
-  Spin,
   Tabs,
   UploadFile,
 } from "antd";
@@ -31,6 +30,7 @@ import { canManageTemplates } from "@/app/utils/permissions";
 import { RcFile, UploadChangeParam, UploadProps } from "antd/es/upload";
 import UploadsServices from "@/app/services/uploads.service";
 import { useSession } from "next-auth/react";
+import LoadingShell from "@/app/components/motion/LoadingShell";
 
 type NotificationType = "success" | "info" | "warning" | "error";
 
@@ -454,7 +454,7 @@ const TemplateSettingPage: FC = (): ReactElement => {
       key: "prompt-templates",
       label: "Prompt Templates",
       children: (
-        <Spin spinning={loading}>
+        <LoadingShell loading={loading}>
           <PromptGuideComponent
             promptGuideTypes={promptGuideTypes}
             promptGuideForm={promptGuideForm}
@@ -479,7 +479,7 @@ const TemplateSettingPage: FC = (): ReactElement => {
             isLoadingLastFrame={isLoadingLastFrame}
             handleVideoImageUploadChange={handleVideoImageUploadChange}
           />
-        </Spin>
+        </LoadingShell>
       ),
     },
   ];

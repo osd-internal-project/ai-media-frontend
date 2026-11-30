@@ -18,6 +18,7 @@ import OrganizationInvitationTab from "./components/OrganizationInvitationTab";
 import OrganizationEntitlementsTab from "./components/OrganizationEntitlementsTab";
 import AuditHistory from "../../components/audit-history";
 import { SeatBar, StatusTag } from "../../components/admin-ui";
+import { useTabEnter } from "@/app/components/motion/useTabEnter";
 
 const organizationService = OrganizationService(axiosUser);
 const organizationMemberService = OrganizationMembersServices(axiosUser);
@@ -40,6 +41,8 @@ export default function OrganizationDetailPage() {
   const [saving, setSaving] = useState(false);
   const [editForm] = Form.useForm();
   const [availableUsers, setAvailableUsers] = useState<TUser[]>([]);
+  const [tabKey, setTabKey] = useState("members");
+  const withTabEnter = useTabEnter(tabKey);
 
   const fetchOrganizationData = async () => {
     if (!organizationId) return;
@@ -205,7 +208,7 @@ export default function OrganizationDetailPage() {
         </dl>
       </header>
 
-      <Tabs defaultActiveKey="members" items={items} />
+      <Tabs activeKey={tabKey} onChange={setTabKey} items={withTabEnter(items)} />
 
       <Modal
         title="Edit organization"

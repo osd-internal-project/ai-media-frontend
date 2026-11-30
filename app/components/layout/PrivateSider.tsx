@@ -9,6 +9,7 @@ import useResponsive from "@/app/hooks/useResponsive";
 import "./LayoutStyle.css";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
+import SlidingPill from "../motion/SlidingPill";
 
 const { Sider } = Layout;
 
@@ -140,9 +141,10 @@ const PrivateSider: React.FC<PrivateSiderProps> = ({
       {/* Menu */}
       {organizationId && (
         <div
-          className="private-sider-menu-scroll"
+          className="private-sider-menu-scroll sider-pill-host"
           data-tour="sider-menu"
           style={{
+            position: "relative",
             flex: 1,
             minHeight: 0,
             overflowY: "auto",
@@ -165,7 +167,13 @@ const PrivateSider: React.FC<PrivateSiderProps> = ({
             ]}
             items={renderMenuItems(MenuSider, organizationRole, systemRole, accessCodes)}
             className="osd-menu-padding"
-          /> 
+          />
+          {/* The selected tile's fill slides between items instead of jumping (spec 4.2). */}
+          <SlidingPill
+            selector=".ant-menu-item-selected .menu-icon-container"
+            activeKey={`${mappedPath}/${currentPathSub}`}
+            className="sider-pill"
+          />
         </div>
       )}
 

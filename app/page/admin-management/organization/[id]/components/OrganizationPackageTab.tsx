@@ -5,7 +5,6 @@ import {
   Descriptions,
   Tag,
   Typography,
-  Spin,
   Button,
   Popconfirm,
   message,
@@ -13,6 +12,7 @@ import {
   Dropdown,
   Modal,
   Tooltip,
+  Skeleton,
 } from "antd";
 import type { MenuProps } from "antd";
 import type { ColumnsType } from "antd/es/table";
@@ -187,8 +187,8 @@ const OrganizationPackageTab: React.FC<OrganizationPackageTabProps> = ({
   return (
     <div className="space-y-4">
       {loading ? (
-        <div className="flex justify-center p-10">
-          <Spin size="large" />
+        <div aria-busy="true" className="p-4">
+          <Skeleton active paragraph={{ rows: 6 }} />
         </div>
       ) : (
         <>

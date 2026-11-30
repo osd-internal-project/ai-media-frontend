@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Button, Card, Form, Spin, message } from "antd";
+import { Button, Card, Form, message, Skeleton } from "antd";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { axiosUser, axiosCore } from "@/app/lib/axios/axios";
@@ -90,8 +90,8 @@ export default function PurchaseClient() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-96">
-        <Spin size="large" />
+      <div aria-busy="true" className="p-6">
+        <Skeleton active paragraph={{ rows: 8 }} />
       </div>
     );
   }

@@ -4,6 +4,10 @@ import React, { useRef, useState } from "react";
 import { Popconfirm, Spin } from "antd";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { BoardImage, BoardImageKind } from "./model";
+import { AnimatePresence, motion } from "motion/react";
+import { spring } from "@/app/lib/motion";
+
+const ACCEPTED = ["image/png", "image/jpeg", "image/webp"];
 
 /** how many style images a generation takes from the kit; mirrors MAX_KIT_REFS on the backend */
 export const STYLE_IMAGES_SENT = 2;
@@ -32,6 +36,7 @@ function ImageRow({
 }: RowProps) {
   const input = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
 
   const pick = async (file?: File) => {
     if (!file) return;
@@ -43,9 +48,36 @@ function ImageRow({
   return (
     <div>
       <h3 className="bk-group-label">{label}</h3>
-      <div className="bk-swatches">
+      {/* motion-spec 4.9: the row is a drop zone (marching ants while a file is over it); thumbnails pop in. */}
+      <div
+        className={`bk-swatches bk-drop${dragOver ? " is-over" : ""}`}
+        onDragOver={(e) => {
+          if (!e.dataTransfer.types.includes("Files")) return;
+          e.preventDefault();
+          setDragOver(true);
+        }}
+        onDragLeave={(e) => {
+          // `as`: relatedTarget is the element entered next (always a Node or null for drag events).
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragOver(false);
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragOver(false);
+          const file = Array.from(e.dataTransfer.files).find((f) => ACCEPTED.includes(f.type));
+          if (file && !uploading) void pick(file);
+        }}
+      >
+        <AnimatePresence initial={false}>
         {images.map((image, index) => (
-          <figure key={image.id} className="bk-thumb">
+          <motion.figure
+            key={image.id}
+            className="bk-thumb"
+            layout
+            initial={{ scale: 0.3, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0, opacity: 0 }}
+            transition={spring.bouncy}
+          >
             {image.url ? (
               // a presigned storage URL: next/image cannot optimize it and would break when it expires
               // eslint-disable-next-line @next/next/no-img-element
@@ -73,8 +105,9 @@ function ImageRow({
                 </button>
               </Popconfirm>
             </span>
-          </figure>
+          </motion.figure>
         ))}
+        </AnimatePresence>
         <button
           type="button"
           className="bk-thumb-add"
@@ -87,7 +120,7 @@ function ImageRow({
         <input
           ref={input}
           type="file"
-          accept="image/png,image/jpeg,image/webp"
+          accept={ACCEPTED.join(",")}
           hidden
           onChange={(e) => {
             pick(e.target.files?.[0]);

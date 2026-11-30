@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Card, Col, Progress, Row, Space, Typography, theme } from "antd";
+import { Button, Card, Col, Row, Space, Typography, theme } from "antd";
 import { BarChart3, FolderOpen, PieChart, TrendingUp } from "lucide-react";
 import type { OverviewTabProps } from "../types";
 import GenerationTrendChart from "./generation-trend-chart";
@@ -14,6 +14,8 @@ import {
   type GenerationSeriesKey,
 } from "@/app/common/generation-type";
 import { formatNumber } from "@/app/utils/format";
+import CountUpText from "@/app/components/motion/CountUpText";
+import QuotaProgress from "@/app/components/motion/QuotaProgress";
 
 export default function OverviewTab({
   loading,
@@ -101,15 +103,16 @@ export default function OverviewTab({
               </div>
 
               <Typography.Title level={3} style={{ margin: 0 }}>
-                {card.value}
+                {typeof card.value === "number" ? <CountUpText value={card.value} format={card.format} /> : card.value}
               </Typography.Title>
 
               {typeof card.progress === "number" ? (
                 <>
-                  <Progress
+                  <QuotaProgress
                     percent={Math.min(card.progress, 100)}
                     showInfo={false}
                     strokeColor={card.progressColor}
+                    warnColor={token.colorWarning}
                   />
                   <Typography.Text type="secondary" style={{ fontSize: 11 }}>
                     {card.sub} · {card.progress.toFixed(0)}% used

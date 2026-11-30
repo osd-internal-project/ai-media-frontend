@@ -1,4 +1,4 @@
-/* ชนะกฎ `* { font-family: 'Prompt' !important }` ใน globals.css — ฟอนต์จริงโหลดผ่าน next/font */
+/* ชนะกฎ `* { font-family: 'Prompt' !important }` ใน globals.css — ฟอนต์จริงโหลดจาก app/theme/fonts.css (self-hosted) */
 .share-root,
 .share-root * {
   font-family: var(--font-kiosk-sans), "Prompt", sans-serif !important;

@@ -22,6 +22,7 @@ import OrganizationService from "@/app/services/organization.service";
 import CreditBalanceServices from "@/app/services/credit-balance.service";
 import { axiosUser } from "@/app/lib/axios/axios";
 import BulkAddUsersModal from "./BulkAddUsersModal";
+import { AnimatedRows, animatedTableComponents } from "@/app/components/motion/AnimatedTable";
 
 interface OrganizationMemberTabProps {
   organizationId: string;
@@ -328,7 +329,9 @@ const OrganizationMemberTab: React.FC<OrganizationMemberTabProps> = ({
         </Space>
       </div>
 
+      <AnimatedRows rows={members} rowKey={(row) => row.id} pageSize={10}>
       <Table
+        components={animatedTableComponents}
         dataSource={members}
         columns={columns}
         rowKey="id"
@@ -341,6 +344,7 @@ const OrganizationMemberTab: React.FC<OrganizationMemberTabProps> = ({
           getCheckboxProps: (record) => ({ disabled: record.role === "OWNER" }),
         }}
       />
+      </AnimatedRows>
 
       {/* Edit Member Modal */}
       <Modal

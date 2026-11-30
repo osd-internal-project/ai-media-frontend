@@ -243,6 +243,9 @@ export const getThemeConfig = (mode: "light" | "dark"): ThemeConfig => {
         trackBg: semantic.fieldBg,
         itemSelectedBg: semantic.primary,
         itemSelectedColor: brand.neutral100,
+        // The selected thumb already slides; give it the motion-spec curve (ease.out, dur.md).
+        motionDurationSlow: "0.3s",
+        motionEaseInOut: "cubic-bezier(0.22, 1, 0.36, 1)",
       },
     },
     

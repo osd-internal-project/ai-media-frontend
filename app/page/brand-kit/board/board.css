@@ -278,7 +278,8 @@
   animation: bk-pop 300ms var(--bk-ease) both;
 }
 .bk-swatch[data-copied="true"] .bk-chip {
-  animation: bk-ring 450ms var(--bk-ease);
+  /* motion-spec §5: the picked swatch bounces as its ring goes out. */
+  animation: bk-ring 450ms var(--bk-ease), bk-swatch-bounce 380ms cubic-bezier(0.34, 1.8, 0.64, 1);
 }
 .bk-swatch-name {
   display: block;
@@ -662,6 +663,11 @@
     opacity: 0;
   }
 }
+@keyframes bk-swatch-bounce {
+  0% { transform: scale(1); }
+  35% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
 @keyframes bk-ring {
   0% {
     box-shadow: 0 0 0 0 var(--bk-primary);
@@ -708,6 +714,12 @@
 }
 
 /* Reduced motion: nothing travels or grows; colour and opacity changes still confirm the action. */
+@media (prefers-reduced-motion: reduce) {
+  /* Keep the copy ring (it confirms the action); drop only the bounce. */
+  .bk-swatch[data-copied="true"] .bk-chip {
+    animation: bk-ring 450ms var(--bk-ease);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .bk-seg,
   .bk-seg[data-fresh="true"],

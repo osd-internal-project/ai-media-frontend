@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { Badge, Button, Empty, Popover, Typography, notification } from "antd";
 import { BellOutlined } from "@ant-design/icons";
 import { useRouter } from "next/navigation";
+import { motion, useAnimationControls } from "motion/react";
 import type { IPendingInvitation } from "@/app/common/organization.type";
 import { useInvitationNotifications } from "@/app/hooks/useInvitationNotifications";
 
@@ -21,13 +22,16 @@ export default function InvitationBell() {
   const [notificationApi, contextHolder] = notification.useNotification();
   // null = ยังไม่โหลดรอบแรก — รอบแรกไม่เด้ง toast ให้คำเชิญที่ค้างอยู่เดิม
   const seenIdsRef = useRef<Set<string> | null>(null);
+  const bell = useAnimationControls();
 
   useEffect(() => {
     const seen = seenIdsRef.current;
     seenIdsRef.current = new Set(invitations.map((invitation) => invitation.id));
     if (!seen) return;
-    invitations
-      .filter((invitation) => !seen.has(invitation.id))
+    const fresh = invitations.filter((invitation) => !seen.has(invitation.id));
+    // motion-spec 4.19: the bell rings once (swinging from its top) when something new arrives.
+    if (fresh.length > 0) void bell.start({ rotate: [0, 16, -13, 9, -5, 0], transition: { duration: 0.62 } });
+    fresh
       .forEach((invitation) =>
         notificationApi.info({
           key: invitation.id,
@@ -47,7 +51,7 @@ export default function InvitationBell() {
           ),
         }),
       );
-  }, [invitations, notificationApi, router]);
+  }, [invitations, notificationApi, router, bell]);
 
   const content =
     invitations.length === 0 ? (
@@ -79,7 +83,16 @@ export default function InvitationBell() {
       {contextHolder}
       <Popover content={content} title="Notifications" trigger="click" placement="bottomRight">
         <Badge count={invitations.length} size="small" offset={[-4, 4]}>
-          <Button type="text" shape="circle" icon={<BellOutlined />} aria-label="Notifications" />
+          <Button
+            type="text"
+            shape="circle"
+            icon={
+              <motion.span animate={bell} style={{ display: "inline-flex", originY: 0.1 }}>
+                <BellOutlined />
+              </motion.span>
+            }
+            aria-label="Notifications"
+          />
         </Badge>
       </Popover>
     </>

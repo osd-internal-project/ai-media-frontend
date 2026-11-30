@@ -31,6 +31,8 @@ export type PendingApproval = DashboardUserRow & {
 export type StatCardItem = {
   label: string;
   value: string | number;
+  /** Formats a numeric `value` while it counts up (default: grouped integer). */
+  format?: (value: number) => string;
   sub: string;
   trend?: string;
   progress?: number;

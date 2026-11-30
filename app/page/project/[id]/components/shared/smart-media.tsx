@@ -91,7 +91,7 @@ export const SmartImage: React.FC<SmartImageProps> = ({
           objectFit: "cover",
           display: "block",
           opacity: loaded ? 1 : 0,
-          transition: "opacity 0.35s ease",
+          transition: "opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1)", // motion-spec 4.16: dur.md, ease.out
           ...style,
         }}
       />
@@ -148,7 +148,7 @@ export const SmartVideo: React.FC<SmartVideoProps> = ({
           objectFit: "cover",
           display: "block",
           opacity: loaded ? 1 : 0,
-          transition: "opacity 0.35s ease",
+          transition: "opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1)", // motion-spec 4.16: dur.md, ease.out
           ...style,
         }}
       />

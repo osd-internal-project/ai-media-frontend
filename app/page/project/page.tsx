@@ -11,7 +11,6 @@ import {
   Input,
   message,
   Radio,
-  Spin,
   Space,
   Divider,
   Empty,
@@ -41,6 +40,7 @@ import OrganizationServices from "@/app/services/organization.service";
 import { IOrganization } from "@/app/common/organization.type";
 import { formatNumber } from "@/app/utils/format";
 import ProjectGridView from "./component/project-grid-view";
+import { CardGridSkeleton } from "@/app/components/motion/LoadingShell";
 import ProjectListView from "./component/project-list-view";
 import useResponsive from "@/app/hooks/useResponsive";
 import { JsonObject } from "next-auth/adapters";
@@ -105,6 +105,8 @@ const ProjectsPage = () => {
   const [form] = Form.useForm();
   const [editForm] = Form.useForm();
   const [viewType, setViewType] = useState<"grid" | "list">("grid");
+  // After the first Grid↔List switch the cards morph, so the entrance stagger is not replayed.
+  const [viewSwitched, setViewSwitched] = useState(false);
   const { isMobile, isTablet } = useResponsive();
   const isWide = !!Grid.useBreakpoint().xl;
 
@@ -479,7 +481,10 @@ const ProjectsPage = () => {
                 <Radio.Group
                   className="project-view-toggle"
                   value={viewType}
-                  onChange={(e) => setViewType(e.target.value)}
+                  onChange={(e) => {
+                    setViewSwitched(true);
+                    setViewType(e.target.value);
+                  }}
                   style={{
                     background: semantic.colorBgContainer,
                     borderRadius: 999,
@@ -547,7 +552,7 @@ const ProjectsPage = () => {
   );
 
   return (
-    <Spin spinning={loading} style={{ height: "100%" }}>
+    <div style={{ height: "100%" }}>
       <div
         style={{
           height: contentViewportHeight,
@@ -658,8 +663,10 @@ const ProjectsPage = () => {
         >
           <Divider style={{ margin: 0 }} />
           {loading && visibleProjects.length === 0 ? (
-            // The page-level <Spin> already shows progress; this only reserves room for it.
-            <div style={{ minHeight: 240 }} />
+            // First load: card-shaped shimmer in the grid's padding instead of a page spinner (spec 4.16).
+            <div style={{ padding: isMobile ? 12 : isTablet ? 16 : "16px 24px 24px" }} aria-busy="true">
+              <CardGridSkeleton count={8} minWidth={260} height={300} />
+            </div>
           ) : visibleProjects.length === 0 ? (
             searchValue.name || searchValue.status ? (
               <Empty
@@ -691,6 +698,7 @@ const ProjectsPage = () => {
             )
           ) : viewType === "grid" ? (
             <ProjectGridView
+              animateEntrance={!viewSwitched}
               projects={visibleProjects}
               previews={previews}
               semantic={semantic}
@@ -825,7 +833,7 @@ const ProjectsPage = () => {
           }
         }
       `}</style>
-    </Spin>
+    </div>
   );
 };
 

@@ -40,6 +40,11 @@ import { useSession } from "next-auth/react";
 import { useThemeMode } from "@/app/components/ThemeProvider";
 import { aiCaveColors, getThemeConfig } from "@/app/theme/themeConfig";
 import ImageEditor from "../../chat-components/image-editor";
+import { AnimatePresence, motion } from "motion/react";
+import { removableTile } from "@/app/lib/motion";
+
+// antd Col forwards its ref, so motion can measure it for the delete/close-gap animation.
+const MotionCol = motion.create(Col);
 import { SmartImage } from "../../shared/smart-media";
 import SwatchTag, { jobCode } from "../../shared/swatch-tag";
 import { ModelName } from "../../tab-layout/model-select-card";
@@ -327,8 +332,10 @@ const PromptLibrary: FC<props> = ({
 
           {/* GRID */}
           <Row gutter={[16, 16]} data-tour="library-grid">
+            {/* A removed item slides out and the rest close the gap (motion-spec 4.7); popLayout keeps a page change from jumping. */}
+            <AnimatePresence initial={false} mode="popLayout">
             {displayItems.map((item) => (
-              <Col key={item.id} xs={24} md={12} lg={8} xl={6}>
+              <MotionCol key={item.id} {...removableTile} xs={24} md={12} lg={8} xl={6}>
                 <Card
                   onClick={() => onSelectItem(item)}
                   styles={{ body: { padding: 0 } }}
@@ -527,8 +534,9 @@ const PromptLibrary: FC<props> = ({
                     </Flex>
                   </div>
                 </Card>
-              </Col>
+              </MotionCol>
             ))}
+            </AnimatePresence>
           </Row>
 
           {/* PAGINATION */}
@@ -548,7 +556,7 @@ const PromptLibrary: FC<props> = ({
           )}
 
           {/* EMPTY */}
-          {!displayItems.length && <Empty />}
+          {!displayItems.length && <Empty className="empty-float" />}
         </Flex>
       )}
       <style jsx>{`

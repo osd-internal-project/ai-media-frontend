@@ -288,6 +288,8 @@ export const ProjectViewControls: FC<ViewControlsProps> = ({ teamView, setTeamVi
       <div data-tour="view-switch" className="flex items-center gap-2">
         <span style={{ color: semantic.colorTextSecondary, fontSize: 13 }}>View</span>
         <Switch
+          // motion-spec 4.18: spring handle with a slight overshoot, labels cross-fade (globals.css).
+          className="spring-switch"
           checkedChildren="Team"
           unCheckedChildren="Personal"
           defaultChecked

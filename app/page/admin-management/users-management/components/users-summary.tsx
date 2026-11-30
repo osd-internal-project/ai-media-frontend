@@ -1,6 +1,7 @@
 import { Card } from "antd";
 import React, { type FC, type ReactElement } from "react";
 import { FieldTimeOutlined, UserDeleteOutlined, UsergroupAddOutlined } from "@ant-design/icons";
+import CountUpText from "@/app/components/motion/CountUpText";
 
 export interface props {
   getSummary: { total: number; active: number; unabled: number; userGroup: number };
@@ -16,7 +17,7 @@ export const UsersSummaryPage: FC<props> = ({ getSummary }): ReactElement => {
             <UsergroupAddOutlined className="text-[24px] " />
           </div>
         </div>
-        <div className="text-[28px]">{`${getSummary.total}`}</div>
+        <div className="text-[28px]"><CountUpText value={Number(getSummary.total) || 0} /></div>
       </Card>
       <Card styles={{body:{padding: "8px 16px"}}}>
         <div className="grid grid-cols-2 justify-between">
@@ -25,7 +26,7 @@ export const UsersSummaryPage: FC<props> = ({ getSummary }): ReactElement => {
             <FieldTimeOutlined className="text-[24px] text-[var(--legacy-9b9c9e)]" />
           </div>
         </div>
-        <div className="text-[28px] text-[#4AC97E]">{`${getSummary.active}`}</div>
+        <div className="text-[28px] text-[#4AC97E]"><CountUpText value={Number(getSummary.active) || 0} /></div>
       </Card>
       <Card styles={{body:{padding: "8px 16px"}}}>
         <div className="grid grid-cols-2 justify-between">
@@ -34,7 +35,7 @@ export const UsersSummaryPage: FC<props> = ({ getSummary }): ReactElement => {
             <UserDeleteOutlined className="text-[24px] " />
           </div>
         </div>
-        <div className="text-[28px] text-[#D0302F]">{`${getSummary.unabled}`}</div>
+        <div className="text-[28px] text-[#D0302F]"><CountUpText value={Number(getSummary.unabled) || 0} /></div>
       </Card>
       <Card styles={{body:{padding:"8px 16px"}}}>
         <div className="grid grid-cols-2 justify-between">
@@ -43,7 +44,7 @@ export const UsersSummaryPage: FC<props> = ({ getSummary }): ReactElement => {
             <UsergroupAddOutlined className="text-[24px] " />
           </div>
         </div>
-        <div className="text-[28px]">{`${getSummary.userGroup}`}</div>
+        <div className="text-[28px]"><CountUpText value={Number(getSummary.userGroup) || 0} /></div>
       </Card>
     </div>
   );

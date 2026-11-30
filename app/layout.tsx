@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import MotionProvider from "./components/MotionProvider";
 import SessionProvider from "./components/SessionProvider";
 import { ThemeProvider, type ThemeMode } from "./components/ThemeProvider";
 import "./globals.css";
@@ -25,7 +26,9 @@ export default async function RootLayout({
     <html lang="en" className={`theme-${initialMode} ${appSans.variable} ${brandSans.variable}`}>
       <body>
         <ThemeProvider initialMode={initialMode}>
-          <SessionProvider>{children}</SessionProvider>
+          <MotionProvider>
+            <SessionProvider>{children}</SessionProvider>
+          </MotionProvider>
         </ThemeProvider>
       </body>
     </html>

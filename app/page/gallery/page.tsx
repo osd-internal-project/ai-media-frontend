@@ -107,6 +107,11 @@ export default function OrgGalleryPage() {
       return next;
     });
   }, []);
+  // Touch long-press on a tile: enter select mode with that tile selected (never deselects it).
+  const holdSelect = useCallback((item: OrgGalleryItem) => {
+    setSelectMode(true);
+    setSelected((prev) => (prev.has(item.id) ? prev : new Map(prev).set(item.id, item)));
+  }, []);
 
   const counts = result?.counts;
   const countLabel = (label: string, n?: number) => (
@@ -224,6 +229,7 @@ export default function OrgGalleryPage() {
                 selectMode={selectMode}
                 onToggle={toggle}
                 onOpen={setPreviewItem}
+                onHoldSelect={holdSelect}
               />
             ))}
           </div>

@@ -5,6 +5,9 @@ import { Checkbox } from "antd";
 import { AudioLines, Play } from "lucide-react";
 import { SmartImage } from "@/app/page/project/[id]/components/shared/smart-media";
 import type { OrgGalleryItem, PublicationStatus } from "@/app/common/org-gallery.type";
+import { motion } from "motion/react";
+import { useHoldPress } from "@/app/hooks/useHoldPress";
+import { dur, ease } from "@/app/lib/motion";
 
 const TYPE_LABEL: Record<string, string> = {
   image: "ภาพ",
@@ -33,9 +36,12 @@ type Props = {
   selectMode: boolean;
   onToggle: (item: OrgGalleryItem) => void;
   onOpen: (item: OrgGalleryItem) => void;
+  /** Touch long-press (motion-spec 4.5): switch to select mode with this tile selected. */
+  onHoldSelect: (item: OrgGalleryItem) => void;
 };
 
-const GalleryTile: React.FC<Props> = ({ item, selected, selectMode, onToggle, onOpen }) => {
+const GalleryTile: React.FC<Props> = ({ item, selected, selectMode, onToggle, onOpen, onHoldSelect }) => {
+  const hold = useHoldPress({ onHold: () => onHoldSelect(item) });
   const typeLabel = (item.type && TYPE_LABEL[item.type]) ?? "ผลงาน";
   const duration = item.type !== "image" ? item.durationSec : null;
   const pill = item.publication && STATUS_PILL[item.publication.status];
@@ -49,13 +55,33 @@ const GalleryTile: React.FC<Props> = ({ item, selected, selectMode, onToggle, on
 
   // Opening and selecting are separate controls, so neither is nested inside the other.
   return (
-    <div className={`og-tile${selected ? " is-selected" : ""}`}>
+    <motion.div
+      className={`og-tile${selected ? " is-selected" : ""}`}
+      animate={{ scale: hold.pressing ? 0.96 : 1 }}
+      transition={{ duration: dur.sm, ease: ease.out }}
+    >
       <button
         type="button"
         className="og-tile-open"
         aria-label={selectMode ? `เลือก ${label}` : `ดู ${label}`}
         aria-pressed={selectMode ? selected : undefined}
-        onClick={() => (selectMode ? onToggle(item) : onOpen(item))}
+        // Only a finger holds; a mouse has the hover checkbox. In select mode a tap already selects.
+        onPointerDown={(e) => {
+          if (e.pointerType === "touch" && !selectMode) hold.bind.onPointerDown(e);
+        }}
+        onPointerMove={hold.bind.onPointerMove}
+        onPointerUp={hold.bind.onPointerUp}
+        onPointerLeave={hold.bind.onPointerLeave}
+        onPointerCancel={hold.bind.onPointerCancel}
+        onContextMenu={(e) => {
+          if (hold.pressing) e.preventDefault();
+        }}
+        onClick={() => {
+          // The tap that ends a completed hold must not open the preview.
+          if (hold.consumeHeld()) return;
+          if (selectMode) onToggle(item);
+          else onOpen(item);
+        }}
         title={item.prompt ?? undefined}
       >
         {poster ? (
@@ -86,7 +112,22 @@ const GalleryTile: React.FC<Props> = ({ item, selected, selectMode, onToggle, on
       </span>
       {pill && <span className={`og-chip og-tile-status tone-${pill.tone}`}>{pillLabel}</span>}
       <span className="og-tile-creator">{item.creator.fullname}</span>
-    </div>
+      <svg aria-hidden className="og-tile-hold" width="100%" height="100%">
+        <motion.rect
+          x="2"
+          y="2"
+          width="calc(100% - 4px)"
+          height="calc(100% - 4px)"
+          rx="9"
+          fill="none"
+          stroke="var(--og-primary)"
+          strokeWidth={3}
+          strokeLinecap="round"
+          initial={{ pathLength: 0 }}
+          animate={hold.ring}
+        />
+      </svg>
+    </motion.div>
   );
 };
 

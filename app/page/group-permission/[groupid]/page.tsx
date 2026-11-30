@@ -2,7 +2,7 @@
 import type { TGroup, TGroupWithUsersAndRoles } from "@/app/common/groups.type";
 import GroupsServices from "@/app/services/groups.service";
 import { axiosUser } from "@/app/lib/axios/axios";
-import { Button, Card, Checkbox, Col, ConfigProvider, Form, Input, message, Row, Select, Space, Spin, Table, Tag } from "antd";
+import { Button, Card, Checkbox, Col, ConfigProvider, Form, Input, message, Row, Select, Space, Table, Tag } from "antd";
 import { FileOutlined, FolderOutlined, UserOutlined } from "@ant-design/icons";
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
@@ -12,6 +12,7 @@ import UserServices from "@/app/services/users.service";
 import { ColumnsType } from "antd/es/table";
 import { TRoles } from "@/app/common/roles.type";
 import RoleServices from "@/app/services/roles.service";
+import LoadingShell from "@/app/components/motion/LoadingShell";
 
 const UpdateGroupPage = () => {
   const { groupid } = useParams();
@@ -156,7 +157,7 @@ const UpdateGroupPage = () => {
   }
 
   return (
-    <Spin spinning={loadGroup}>
+    <LoadingShell loading={loadGroup}>
       {contextHolder}
       <div className="  space-y-3">
         <div>
@@ -324,7 +325,7 @@ const UpdateGroupPage = () => {
           </Form>
         </Card>
       </div>
-    </Spin>
+    </LoadingShell>
   );
 };
 

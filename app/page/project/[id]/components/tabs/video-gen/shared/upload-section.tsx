@@ -13,6 +13,8 @@ import {
   type UploadFile,
 } from "antd";
 import { RcFile, UploadChangeParam } from "antd/es/upload";
+import { AnimatePresence, motion } from "motion/react";
+import { spring } from "@/app/lib/motion";
 
 type Props = {
   semantic: Record<string, any>;
@@ -127,6 +129,7 @@ export default function UploadSection({
             </Flex>
 
             <Flex gap={8} wrap>
+              <AnimatePresence initial={false}>
               {files.map((file, index) => {
                 const source =
                   file.thumbUrl ||
@@ -138,8 +141,14 @@ export default function UploadSection({
                 const fileType = file.type;
 
                 return (
-                  <div
+                  // motion-spec 4.9: a new thumbnail pops in, a removed one shrinks away and the rest close up.
+                  <motion.div
                     key={file.uid || index}
+                    layout
+                    initial={{ scale: 0.3, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0, opacity: 0 }}
+                    transition={spring.bouncy}
                     style={{
                       width: 80,
                       height: 80,
@@ -269,12 +278,16 @@ export default function UploadSection({
                         icon={<X size={14} />}
                       />
                     </Flex>
-                  </div>
+                  </motion.div>
                 );
               })}
+              </AnimatePresence>
 
               {files.length < maxUploadFiles && (
                 <Upload
+                  // Drag type: files dropped on the tile go through the same beforeUpload/onChange as a click.
+                  type="drag"
+                  className="ref-drop"
                   fileList={files}
                   onChange={(info) => handleUploadChange?.(info)}
                   beforeUpload={beforeUpload}
@@ -298,6 +311,7 @@ export default function UploadSection({
                     <Flex
                       align="center"
                       justify="center"
+                      className="ref-drop-tile"
                       style={{
                         width: 56,
                         height: 56,

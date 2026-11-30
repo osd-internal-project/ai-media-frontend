@@ -7,6 +7,7 @@ import React, {
   type FC,
 } from "react";
 import { Skeleton, Spin, Tabs, Typography } from "antd";
+import { useTabEnter } from "@/app/components/motion/useTabEnter";
 import "./styles/styles.css";
 import UserServices from "../../../services/users.service";
 import { axiosUser } from "@/app/lib/axios/axios";
@@ -271,6 +272,8 @@ const GenerateImagePage: FC = () => {
 
   // ── Handlers ───────────────────────────────────────────────────────────────
 
+  const withTabEnter = useTabEnter(activeKey, teamView);
+
   const onChangeTab = useCallback((key: GenerateTabKey) => {
     setActiveKey(key);
     setSelectedAIModel(undefined); // let the effect above pick the right model
@@ -316,7 +319,15 @@ const GenerateImagePage: FC = () => {
     (key: GenerateTabKey, text: string, icon: React.ReactNode) => {
       const isActive = activeKey === key;
       // Active state is the ink bar underneath; the label only changes colour and weight.
-      const color = isActive ? semantic.colorTextBase : semantic.colorTextSecondary;
+      const neutral = isActive ? semantic.colorTextBase : semantic.colorTextSecondary;
+      // Generate tabs' labels wear their type colour too; inactive ones fade toward the bar
+      // (80% dark / 88% light keeps every type at ≥ 4.6:1 on colorBgContainer).
+      const typed = GENERATE_TYPES.has(key) ? typeColor(key, mode).text : undefined;
+      const color = typed
+        ? isActive
+          ? typed
+          : `color-mix(in srgb, ${typed} ${mode === "dark" ? 80 : 88}%, ${semantic.colorBgContainer})`
+        : neutral;
       return (
         <div
           style={{
@@ -331,7 +342,7 @@ const GenerateImagePage: FC = () => {
           <span
             style={{
               display: "inline-flex",
-              color: GENERATE_TYPES.has(key) ? typeColor(key, mode).mark : isActive ? semantic.colorPrimary : color,
+              color: GENERATE_TYPES.has(key) ? typeColor(key, mode).mark : isActive ? semantic.colorPrimary : neutral,
             }}
           >
             {icon}
@@ -432,7 +443,7 @@ const GenerateImagePage: FC = () => {
             }
           }
           onChange={(key) => onChangeTab(key as GenerateTabKey)}
-          items={[
+          items={withTabEnter([
             ...(canAccessImage
               ? [
                   {
@@ -684,7 +695,7 @@ const GenerateImagePage: FC = () => {
                   },
                 ]
               : []),
-          ]}
+          ])}
         />
         </ModelSelectContext.Provider>
         )}

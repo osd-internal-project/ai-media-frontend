@@ -95,3 +95,7 @@
 .og-pd-ok { color: var(--og-success); }
 .og-pd-error { color: var(--og-error); display: grid; gap: 6px; }
 .og-pd-error ul { margin: 0; padding-left: 18px; font-size: 12px; }
+
+/* motion-spec 4.5: ring drawn around a tile while a finger holds it (useHoldPress). */
+.og-tile-hold { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: visible; }
+.og-tile-open { -webkit-touch-callout: none; touch-action: manipulation; }

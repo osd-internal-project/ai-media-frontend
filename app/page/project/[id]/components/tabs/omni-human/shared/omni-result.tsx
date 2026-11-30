@@ -13,6 +13,8 @@ import ImageSmartReference from "../../image-gen/shared/image-smart-reference";
 import { Trash2, User } from "lucide-react";
 import VideoItem from "../../../chat-components/video-player";
 import SwatchTag, { jobCode } from "../../../shared/swatch-tag";
+import { AnimatePresence, motion } from "motion/react";
+import { removableTile } from "@/app/lib/motion";
 
 interface Props {
   message: Message;
@@ -300,9 +302,11 @@ const OmniResultItem: FC<Props> = ({
       {message.genneratedStatus === "SUCCESS" &&
         message.imageUrls?.length > 0 && (
           <div style={mediaRowStyle}>
+            <AnimatePresence initial={false}>
             {message.imageUrls.map((video, i) => (
-                <div
+                <motion.div
                   key={video.id}
+                  {...removableTile}
                   style={{ position: "relative", flex: "0 0 auto", maxWidth: "100%" }}
                 >
                   <VideoItem
@@ -336,8 +340,9 @@ const OmniResultItem: FC<Props> = ({
                       );
                     }}
                   />
-                </div>
+                </motion.div>
             ))}
+            </AnimatePresence>
           </div>
         )}
     </Card>

@@ -9,6 +9,7 @@ import {
 } from "@ant-design/icons";
 import { aiCaveColors } from "@/app/theme/themeConfig";
 import { Message, VideoMessage } from "../chat-generate-omnihumen";
+import { FavoriteBurst } from "@/app/components/motion/Feedback";
 
 interface OmniActionBarProps {
   item: VideoMessage;
@@ -35,11 +36,13 @@ const OmniActionBar: FC<OmniActionBarProps> = ({
           size="middle"
           className="action-bar-btn like-btn"
           icon={
-            item.status ? (
+            <FavoriteBurst on={!!item.status}>
+            {item.status ? (
               <StarFilled style={{ color: "#fff", fontSize: 18 }} />
             ) : (
               <StarOutlined style={{ color: "#fff", fontSize: 18 }} />
-            )
+            )}
+            </FavoriteBurst>
           }
           onClick={(e) => {
             e.stopPropagation();

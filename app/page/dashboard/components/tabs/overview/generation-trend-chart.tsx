@@ -1,5 +1,7 @@
 import { IGenerationSeriesPoint } from "@/app/common/dashbaord";
 import React, { useMemo, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { ease } from "@/app/lib/motion";
 import useResponsive from "@/app/hooks/useResponsive";
 import {
   GENERATION_SERIES_KEYS,
@@ -103,6 +105,7 @@ export default function GenerationTrendChart({
 
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const { isMobile } = useResponsive();
+  const reduceMotion = useReducedMotion();
 
   // Keep the canonical display order regardless of the order the user picked them in.
   const activeTypes = GENERATION_SERIES_KEYS.filter((key) =>
@@ -306,10 +309,14 @@ export default function GenerationTrendChart({
             // An all-zero series would sit on the baseline and hide the axis line.
             if (item.values.every((v) => v === 0)) return null;
             return (
-              <path
+              <motion.path
                 key={`${item.key}-area`}
                 d={smoothAreaPath(item.points, baselineY)}
                 fill={`url(#${item.gradientId})`}
+                initial={reduceMotion ? false : { opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: 0.5, ease: ease.out }}
               />
             );
           })}
@@ -317,7 +324,7 @@ export default function GenerationTrendChart({
             // An all-zero series would sit on the baseline and hide the axis line.
             if (item.values.every((v) => v === 0)) return null;
             return (
-              <path
+              <motion.path
                 key={`${item.key}-line`}
                 d={smoothLinePath(item.points)}
                 stroke={item.color}
@@ -326,6 +333,11 @@ export default function GenerationTrendChart({
                 strokeLinejoin="round"
                 fill="none"
                 strokeDasharray={item.strokeDasharray}
+                // motion-spec 4.15: solid lines draw left→right; pathLength would erase a dash pattern, so dashed lines fade.
+                initial={reduceMotion ? false : item.strokeDasharray ? { opacity: 0 } : { pathLength: 0 }}
+                whileInView={item.strokeDasharray ? { opacity: 1 } : { pathLength: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 1.1, ease: ease.inOut }}
               />
             );
           })}

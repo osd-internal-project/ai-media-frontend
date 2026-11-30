@@ -16,7 +16,6 @@ import {
   InputNumber,
   Layout,
   Modal,
-  Progress,
   Result,
   Row,
   Space,
@@ -60,6 +59,7 @@ import {
   useDashboardFilters,
   type DashboardTabKey,
 } from "./hooks/use-dashboard-filters";
+import QuotaProgress from "@/app/components/motion/QuotaProgress";
 
 /** Usage thresholds that drive the Token Usage bar colour and the upgrade CTA. */
 const QUOTA_WARNING_PERCENT = 70;
@@ -407,10 +407,11 @@ const DashboardClient: FC = () => {
               <span>{formatNumber(record.usedCredit)}</span>
               <span>{formatNumber(record.limitCredit)}</span>
             </div>
-            <Progress
+            <QuotaProgress
               percent={Math.min(pct, 100)}
               showInfo={false}
               strokeColor={pct >= 80 ? token.colorWarning : token.colorPrimary}
+              warnColor={token.colorWarning}
             />
           </div>
         );
@@ -518,10 +519,11 @@ const DashboardClient: FC = () => {
               <span>{formatNumber(used)}</span>
               <span>{formatNumber(limit)}</span>
             </div>
-            <Progress
+            <QuotaProgress
               percent={Math.min(pct, 100)}
               showInfo={false}
               strokeColor={token.colorInfo}
+              warnColor={token.colorWarning}
             />
           </div>
         );
@@ -599,7 +601,8 @@ const DashboardClient: FC = () => {
     },
     {
       label: "Generations",
-      value: formatCompactNumber(overviewSummary?.generationCount ?? 0),
+      value: overviewSummary?.generationCount ?? 0,
+      format: formatCompactNumber,
       sub: `${formatCompactNumber(overviewSummary?.rangeUsedCredit ?? 0)} credits used in range`,
       icon: <Sparkles size={16} />,
     },
@@ -809,7 +812,7 @@ const DashboardClient: FC = () => {
               <Typography.Text type="secondary">
                 Current Video Credit Usage
               </Typography.Text>
-              <Progress
+              <QuotaProgress
                 percent={Math.min(
                   (selectedUser.usedCredit / Math.max(quotaCredit, 1)) * 100,
                   100,
@@ -821,7 +824,7 @@ const DashboardClient: FC = () => {
               <Typography.Text type="secondary">
                 Current Image Usage
               </Typography.Text>
-              <Progress
+              <QuotaProgress
                 percent={Math.min(
                   (selectedUser.usedImage / Math.max(quotaImage, 1)) * 100,
                   100,

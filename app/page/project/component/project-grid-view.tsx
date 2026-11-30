@@ -17,6 +17,11 @@ import useResponsive from "@/app/hooks/useResponsive";
 import { useThemeMode } from "@/app/components/ThemeProvider";
 import { aiCaveColors } from "@/app/theme/themeConfig";
 import { pickByName, projectInitials } from "./project-card-marks";
+import RevealBar from "@/app/components/motion/RevealBar";
+import CountUpText from "@/app/components/motion/CountUpText";
+import { motion, type useAnimationControls } from "motion/react";
+import { useHoldPress } from "@/app/hooks/useHoldPress";
+import { dur, ease, spring, staggerDelay } from "@/app/lib/motion";
 
 export type ProjectPreview = { id: string; url: string; isVideo: boolean; isAudio: boolean; poster?: string };
 
@@ -103,6 +108,8 @@ interface ProjectGridViewProps {
   showActionMenu?: boolean;
   projectActionItems?: any[];
   onClickProjectAction?: (action: string, project: IProject) => void;
+  /** Stagger the cards in (first load); off after a Grid↔List switch, where the cards morph instead. */
+  animateEntrance?: boolean;
 }
 
 /** The card's colour comes from the project's own work: one large tile plus two, or a quiet placeholder. */
@@ -179,6 +186,53 @@ const ProjectPreviewStrip: React.FC<{ items?: ProjectPreview[]; semantic: any; n
   );
 };
 
+/**
+ * Card shell (motion-spec 4.5 + §5): rises in on first load, lifts 2px on hover with a faint ring
+ * that says "hold me", and on a 550ms hold shrinks to 0.96 while the ring draws, then opens the
+ * card's own "…" menu. Without a menu the card is a plain link and nothing here engages.
+ */
+const HoldCard: React.FC<{
+  index: number;
+  animateEntrance: boolean;
+  holdEnabled: boolean;
+  ringColor: string;
+  onHold: () => void;
+  onPress: () => void;
+  children: (hold: ReturnType<typeof useHoldPress> | null) => React.ReactNode;
+}> = ({ index, animateEntrance, holdEnabled, ringColor, onHold, onPress, children }) => {
+  const hold = useHoldPress({ onHold, onPress });
+  const active = holdEnabled ? hold : null;
+  return (
+    <motion.div
+      className={holdEnabled ? "project-hold" : undefined}
+      initial={animateEntrance ? { opacity: 0, y: 10 } : false}
+      animate={{ opacity: 1, y: 0, scale: active?.pressing ? 0.96 : 1 }}
+      whileHover={{ y: -2, transition: { duration: dur.xs, ease: ease.out } }}
+      transition={{
+        default: { duration: dur.md, ease: ease.out, delay: staggerDelay(index) },
+        scale: { duration: dur.sm, ease: ease.out },
+      }}
+      style={{ height: "100%", position: "relative", WebkitTouchCallout: "none" }}
+      {...(active ? { onPointerDown: active.bind.onPointerDown, onPointerMove: active.bind.onPointerMove, onPointerUp: active.bind.onPointerUp, onPointerLeave: active.bind.onPointerLeave, onPointerCancel: active.bind.onPointerCancel } : {})}
+    >
+      {children(active)}
+      {holdEnabled ? <HoldRing controls={hold.ring} color={ringColor} /> : null}
+    </motion.div>
+  );
+};
+
+/** Outline around the card: faint on hover (CSS), drawn by `controls` while held. */
+const HoldRing: React.FC<{ controls: ReturnType<typeof useAnimationControls>; color: string }> = ({ controls, color }) => (
+  <svg
+    aria-hidden
+    className="project-hold-ring"
+    style={{ position: "absolute", inset: -4, width: "calc(100% + 8px)", height: "calc(100% + 8px)", pointerEvents: "none", overflow: "visible" }}
+  >
+    <rect className="project-hold-hint" x="1" y="1" width="calc(100% - 2px)" height="calc(100% - 2px)" rx="19" fill="none" stroke={color} strokeWidth={2} />
+    <motion.rect x="1" y="1" width="calc(100% - 2px)" height="calc(100% - 2px)" rx="19" fill="none" stroke={color} strokeWidth={3} strokeLinecap="round" initial={{ pathLength: 0 }} animate={controls} />
+  </svg>
+);
+
 const tileMediaStyle: React.CSSProperties = { width: "100%", height: "100%", objectFit: "cover", display: "block" };
 
 const ProjectGridView: React.FC<ProjectGridViewProps> = ({
@@ -190,11 +244,14 @@ const ProjectGridView: React.FC<ProjectGridViewProps> = ({
   showActionMenu = false,
   projectActionItems = [],
   onClickProjectAction,
+  animateEntrance = true,
 }) => {
   const { isMobile, isTablet } = useResponsive();
   const { mode } = useThemeMode();
   const mintText = mode === "dark" ? aiCaveColors.darkMintText : semantic.colorInfoText;
   const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
+  // The "…" menu is controlled so a completed hold can open it.
+  const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
   return (
     <>
       <Row
@@ -214,6 +271,15 @@ const ProjectGridView: React.FC<ProjectGridViewProps> = ({
           const lowCredit = creditTotal > 0 && creditLeft / creditTotal < 0.1;
           return (
             <Col xs={24} sm={12} md={12} lg={8} xl={6} key={project.id}>
+              <HoldCard
+                index={index}
+                animateEntrance={animateEntrance}
+                holdEnabled={showActionMenu && projectActionItems.length > 0 && !!onClickProjectAction && project.status !== "deleted"}
+                ringColor={semantic.colorPrimary}
+                onHold={() => setMenuOpenId(project.id)}
+                onPress={() => onClickProject(project.id)}
+              >
+              {(hold) => (
               <Card
                 className="project-grid-card"
                 role="link"
@@ -224,36 +290,52 @@ const ProjectGridView: React.FC<ProjectGridViewProps> = ({
                   ["--project-focus" as string]: semantic.colorPrimary,
                   backgroundColor: semantic.colorBgContainer,
                   // Elevation is the border alone; hover only changes its colour.
-                  border: `1px solid ${hoveredCardId === project.id ? semantic.colorPrimaryBorder : semantic.colorBorder}`,
+                  border: `1px solid ${hoveredCardId === project.id ? semantic.colorPrimary : semantic.colorBorder}`,
                   cursor: "pointer",
                   position: "relative",
                   overflow: "hidden",
                   transition: "border-color 160ms ease",
-                  animation: `projectCardIn 320ms ease ${Math.min(index * 35, 220)}ms both`,
                 }}
                 onMouseEnter={() => setHoveredCardId(project.id)}
                 onMouseLeave={() => setHoveredCardId(null)}
                 styles={{ body: { padding: 0 } }}
-                onClick={() => onClickProject(project.id)}
-                onKeyDown={(e) => {
-                  if (e.target !== e.currentTarget) return;
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onClickProject(project.id);
-                  }
+                onClick={() => {
+                  // The click that ends a completed hold opens the menu, not the project.
+                  if (hold?.consumeHeld()) return;
+                  onClickProject(project.id);
                 }}
+                onKeyDown={
+                  hold
+                    ? hold.bind.onKeyDown
+                    : (e) => {
+                        if (e.target !== e.currentTarget) return;
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          onClickProject(project.id);
+                        }
+                      }
+                }
+                onKeyUp={hold?.bind.onKeyUp}
               >
-                <ProjectPreviewStrip
-                  // New works remount the strip so the settled count starts over.
-                  key={(previews[project.id] ?? []).map((p) => p.id).join() || "none"}
-                  items={previews[project.id]}
-                  semantic={semantic}
-                  name={project.name}
-                  deleted={project.status === "deleted"}
-                />
+                {/* Shared with the list row's folder icon: Grid↔List morphs the cover into it (motion-spec 4.4). */}
+                <motion.div layoutId={`project-cover-${project.id}`} transition={spring.soft}>
+                  <ProjectPreviewStrip
+                    // New works remount the strip so the settled count starts over.
+                    key={(previews[project.id] ?? []).map((p) => p.id).join() || "none"}
+                    items={previews[project.id]}
+                    semantic={semantic}
+                    name={project.name}
+                    deleted={project.status === "deleted"}
+                  />
+                </motion.div>
                 <div style={{ padding: isMobile ? 14 : 18, display: "flex", flexDirection: "column", gap: 12 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
+                    <motion.div
+                      layoutId={`project-name-${project.id}`}
+                      layout="position"
+                      transition={spring.soft}
+                      style={{ flex: 1, minWidth: 0 }}
+                    >
                       <Tooltip title={project.name} placement="top" mouseEnterDelay={0.5}>
                         <Typography.Title
                           level={2}
@@ -269,10 +351,14 @@ const ProjectGridView: React.FC<ProjectGridViewProps> = ({
                           {project.name}
                         </Typography.Title>
                       </Tooltip>
-                    </div>
+                    </motion.div>
                     <ProjectStatusPill deleted={project.status === "deleted"} semantic={semantic} />
                     {showActionMenu && projectActionItems.length > 0 && onClickProjectAction ? (
                       <Dropdown
+                        // motion-spec 4.3: opens from the button's corner (globals.css .pop-origin).
+                        rootClassName="pop-origin"
+                        open={menuOpenId === project.id}
+                        onOpenChange={(open) => setMenuOpenId(open ? project.id : null)}
                         disabled={project.status === "deleted"}
                         menu={{
                           items: projectActionItems,
@@ -302,7 +388,7 @@ const ProjectGridView: React.FC<ProjectGridViewProps> = ({
                         <>
                           {/* Left label sits over the grey (used) part, right label over the coloured (left) part. */}
                           <span style={{ fontSize: 26, fontWeight: 600, lineHeight: 1.1, color: semantic.colorTextBase, whiteSpace: "nowrap" }}>
-                            {formatNumber(creditUsed ?? 0)}
+                            <CountUpText value={creditUsed ?? 0} />
                             <span style={{ fontSize: 14, fontWeight: 400, color: semantic.colorTextSecondary }}>
                               {" "}/ {formatNumber(creditTotal)} used
                             </span>
@@ -321,7 +407,7 @@ const ProjectGridView: React.FC<ProjectGridViewProps> = ({
                             }}
                           >
                             {lowCredit ? "Low · " : ""}
-                            {formatNumber(creditLeft)} left
+                            <CountUpText value={creditLeft} /> left
                           </span>
                         </>
                       ) : (
@@ -329,7 +415,7 @@ const ProjectGridView: React.FC<ProjectGridViewProps> = ({
                       )}
                     </div>
                     {/* Same order as the generate-panel quota: used is grey on the left, what is left is coloured on the right (gold when low). */}
-                    <div
+                    <RevealBar
                       className="project-credit-bar"
                       role="img"
                       aria-label={
@@ -349,9 +435,12 @@ const ProjectGridView: React.FC<ProjectGridViewProps> = ({
                         />
                       ) : null}
                       {creditTotal > 0 && creditLeft > 0 ? (
-                        <span style={{ flex: 1, background: lowCredit ? semantic.gold : semantic.colorInfoText, opacity: 0.85 }} />
+                        <span
+                          className={lowCredit ? "quota-warn-pulse" : undefined}
+                          style={{ flex: 1, background: lowCredit ? semantic.gold : semantic.colorInfoText, opacity: 0.85 }}
+                        />
                       ) : null}
-                    </div>
+                    </RevealBar>
                   </div>
 
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -389,6 +478,8 @@ const ProjectGridView: React.FC<ProjectGridViewProps> = ({
                   </div>
                 </div>
               </Card>
+              )}
+              </HoldCard>
             </Col>
           );
         })}
@@ -415,17 +506,14 @@ const ProjectGridView: React.FC<ProjectGridViewProps> = ({
             min-height: 44px;
           }
         }
-        /* One authored moment: the credit bar fills once as the list loads. */
-        .project-grid-card .project-credit-bar {
-          animation: projectCreditReveal 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        /* The credit bar wipes in when it scrolls into view (RevealBar, motion-spec 4.14). */
+        /* Hold hint: a faint outline on hover says the card can be held for its menu. */
+        .project-hold .project-hold-hint {
+          stroke-opacity: 0;
+          transition: stroke-opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
         }
-        @keyframes projectCreditReveal {
-          from {
-            clip-path: inset(0 100% 0 0);
-          }
-          to {
-            clip-path: inset(0 0 0 0);
-          }
+        .project-hold:hover .project-hold-hint {
+          stroke-opacity: 0.3;
         }
 
         /* Cover tiles wait under one shimmer, then fade in together. */
@@ -464,17 +552,6 @@ const ProjectGridView: React.FC<ProjectGridViewProps> = ({
           }
           .project-preview-strip > div {
             transition: none;
-          }
-        }
-
-        @keyframes projectCardIn {
-          from {
-            opacity: 0;
-            transform: translateY(10px) scale(0.99);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
           }
         }
       `}</style>

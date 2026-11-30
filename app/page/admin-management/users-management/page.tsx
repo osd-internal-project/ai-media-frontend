@@ -11,7 +11,6 @@ import {
   Pagination,
   Popconfirm,
   Space,
-  Spin,
   Switch,
   Table,
   Tag,
@@ -21,6 +20,8 @@ import type { ColumnsType } from "antd/es/table";
 import { TGroup } from "@/app/common/groups.type";
 import GroupsServices from "@/app/services/groups.service";
 import { aiCaveColors } from "@/app/theme/themeConfig";
+import LoadingShell from "@/app/components/motion/LoadingShell";
+import { AnimatedRows, animatedTableComponents } from "@/app/components/motion/AnimatedTable";
 
 const AdminUsersManagementPage = () => {
   const [messageApi, contextHolder] = message.useMessage();
@@ -322,7 +323,7 @@ const AdminUsersManagementPage = () => {
 
   return (
     <div className="min-h-screen">
-      <Spin spinning={loading}>
+      <LoadingShell loading={loading}>
         {contextHolder}
         <UsersSummaryPage getSummary={getSummary} />
         <UserFiltersPage
@@ -336,7 +337,9 @@ const AdminUsersManagementPage = () => {
           search={searchText}
         />
         <div className="hidden md:block">
+          <AnimatedRows rows={getdata} rowKey={(row) => row.userId} pageSize={pageSize}>
           <Table
+            components={animatedTableComponents}
             columns={columns}
             dataSource={getdata}
             rowKey="userId"
@@ -350,6 +353,7 @@ const AdminUsersManagementPage = () => {
             scroll={{ x: "max-content" }}
             size="small"
           />
+          </AnimatedRows>
         </div>
         <div className="space-y-3 md:hidden">
           {paginatedData.map((user) => (
@@ -427,7 +431,7 @@ const AdminUsersManagementPage = () => {
             </div>
           ) : null}
         </div>
-      </Spin>
+      </LoadingShell>
     </div>
   );
 };

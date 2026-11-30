@@ -43,6 +43,8 @@ import TemplateFormModal from "./template-form-modal";
 import TemplateItem from "./template-item";
 import { TMasterModelType } from "@/app/common/master-model-type.type";
 import { mentionLabels } from "@/app/utils/prompt-guide-media";
+import { motion } from "motion/react";
+import { dur, ease, staggerDelay } from "@/app/lib/motion";
 
 export interface props {
   searchQuery: string;
@@ -452,8 +454,15 @@ const PromptGuideComponent: FC<props> = ({
 
       {promptGuilds.length > 0 ? (
         <Row gutter={[isMobile ? 12 : 16, isMobile ? 12 : 16]}>
-          {promptGuilds.map((template) => (
+          {promptGuilds.map((template, index) => (
             <Col key={template.id} xs={24} sm={12} md={12} lg={8}>
+              {/* motion-spec §5: template cards rise in 40ms apart, first 12 only. */}
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: dur.md, ease: ease.out, delay: staggerDelay(index) }}
+                style={{ height: "100%" }}
+              >
               <TemplateItem
                 title={template.title}
                 textPrompt={template.textPrompt}
@@ -464,6 +473,7 @@ const PromptGuideComponent: FC<props> = ({
                 onEdit={() => handleEditTemplate(template)}
                 onUse={() => handleEditTemplate(template)}
               />
+              </motion.div>
             </Col>
           ))}
         </Row>

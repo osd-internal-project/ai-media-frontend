@@ -23,6 +23,9 @@ import GenerationProgress, {
   tileStyle,
   useTileHeight,
 } from "../../../shared/generation-progress";
+import { AnimatePresence, motion } from "motion/react";
+import { removableTile } from "@/app/lib/motion";
+import { CopiedIcon, useCopied } from "@/app/components/motion/Feedback";
 
 interface Props {
   message: Message;
@@ -73,9 +76,11 @@ const ResultItem: FC<Props> = ({
     }
     // eslint-disable-next-line
   }, [message.prompt, isMobile, isTablet]);
+  const { copied: promptCopied, flash: flashCopied } = useCopied();
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(message.prompt);
+      flashCopied();
       messageApi.success("Copied Prompt");
     } catch (err: any) {
       messageApi.error("Copied Prompt Failed");
@@ -419,8 +424,10 @@ const ResultItem: FC<Props> = ({
                   type="text"
                   size="small"
                   icon={
-                    <CopyOutlined
-                      style={{ color:'#888'}}
+                    <CopiedIcon
+                      copied={promptCopied}
+                      idle={<CopyOutlined style={{ color: "#888" }} />}
+                      color={semantic.colorSuccessText ?? semantic.colorSuccess ?? "currentColor"}
                     />
                   }
                   style={{
@@ -488,9 +495,11 @@ const ResultItem: FC<Props> = ({
         message.imageUrls.length > 0 && (
           <div style={mediaRowStyle}>
             <Image.PreviewGroup>
+              <AnimatePresence initial={false}>
               {message.imageUrls.map((imgUrl, i) => (
-                <div
+                <motion.div
                   key={imgUrl.id}
+                  {...removableTile}
                   style={tileStyle(tileHeight, ratio)}
                   className="image-item"
                 >
@@ -561,8 +570,9 @@ const ResultItem: FC<Props> = ({
                       messageApi={messageApi}
                     />
                   )}
-                </div>
+                </motion.div>
               ))}
+              </AnimatePresence>
             </Image.PreviewGroup>
           </div>
         )}

@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
-import { Button, Form, Modal, Spin, Tag, message, theme } from "antd";
+import { Button, Form, Modal, Tag, message, theme, Skeleton } from "antd";
 import { PlusOutlined, StarFilled, StarOutlined } from "@ant-design/icons";
 
 import BrandKitServices, {
@@ -419,7 +419,9 @@ export default function BrandKitPage() {
     return (
       <div className="bk-blank">
         {contextHolder}
-        <Spin size="large" />
+        <div aria-busy="true" style={{ width: "min(720px, 100%)" }}>
+          <Skeleton active paragraph={{ rows: 6 }} />
+        </div>
       </div>
     );
   }

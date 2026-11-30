@@ -47,13 +47,15 @@ import {
   StarOutlined,
   ExclamationCircleOutlined,
 } from "@ant-design/icons";
-import { ConfigProvider, Modal } from "antd";
+import { ConfigProvider, Modal, theme } from "antd";
 import PreviewImage from "../../chat-components/preview-image";
 import ImageEditor from "../../chat-components/image-editor";
 import { SmartImage } from "../../shared/smart-media";
 import ShareModal from "./share-modal";
 import { FEATURES } from "@/app/config/features";
 import type { SocialShareItem } from "./useSocialShare";
+import { AnimatedRows, animatedTableComponents } from "@/app/components/motion/AnimatedTable";
+import { CopiedIcon, DownloadIcon, FavoriteBurst, useCopied, useDownloadFeedback } from "@/app/components/motion/Feedback";
 
 export interface props {
   shouldRefetch?: boolean;
@@ -64,6 +66,50 @@ export interface props {
    */
   onShareToSocial?: (galleryId: string) => void;
 }
+
+/** Copy-prompt button that confirms in place with a ✓ for 1.5s (motion-spec 4.17). */
+const PromptCopyButton: FC<{ value: string; onCopied: () => void; onFailed: () => void }> = ({ value, onCopied, onFailed }) => {
+  const { token } = theme.useToken();
+  const { copied, flash } = useCopied();
+  return (
+    <Button
+      icon={<CopiedIcon copied={copied} idle={<Copy size={16} />} color={token.colorSuccessText} />}
+      type="text"
+      shape={copied ? "default" : "circle"}
+      size="small"
+      aria-label="Copy prompt"
+      style={{ marginLeft: 8 }}
+      onClick={() => {
+        navigator.clipboard
+          .writeText(value)
+          .then(() => {
+            flash();
+            onCopied();
+          })
+          .catch(onFailed);
+      }}
+    />
+  );
+};
+
+/** Download button whose icon acknowledges the press (ring, then ✓); see useDownloadFeedback. */
+const DownloadButton: FC<{ onDownload: () => void }> = ({ onDownload }) => {
+  const { token } = theme.useToken();
+  const { stage, start } = useDownloadFeedback();
+  return (
+    <Button
+      icon={<DownloadIcon stage={stage} idle={<Download size={16} />} color={token.colorSuccessText} />}
+      type="text"
+      shape="circle"
+      aria-label="Download"
+      onClick={(e) => {
+        e.stopPropagation();
+        start();
+        onDownload();
+      }}
+    />
+  );
+};
 
 const PromptActivity: FC<props> = ({
   shouldRefetch,
@@ -328,16 +374,10 @@ const PromptActivity: FC<props> = ({
           </span>
           </div>
           {hoveredId === record.id && !!value && (
-            <Button
-              icon={<Copy size={16} />}
-              type="text"
-              shape="circle"
-              size="small"
-              style={{ marginLeft: 8 }}
-              onClick={() => {
-                navigator.clipboard.writeText(value);
-                api.success({ message: "Prompt copied" });
-              }}
+            <PromptCopyButton
+              value={value}
+              onCopied={() => api.success({ message: "Prompt copied" })}
+              onFailed={() => api.error({ message: "Copy failed" })}
             />
           )}
         </div>
@@ -398,13 +438,15 @@ const PromptActivity: FC<props> = ({
             {/* Like/Unlike */}
             <Button
               icon={
-                loadingButton === record.id ? (
+                <FavoriteBurst on={!!isLiked}>
+                {loadingButton === record.id ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : isLiked ? (
                   <StarFilled size={16} style={{ color: "#f59e0b" }} />
                 ) : (
                   <StarOutlined style={{ color: "#d9d9d9" }} size={16} />
-                )
+                )}
+                </FavoriteBurst>
               }
               onClick={() => {
                 if (loadingButton === record.id) return;
@@ -437,12 +479,8 @@ const PromptActivity: FC<props> = ({
               className="activity-star-button"
             />
             {/* Download */}
-            <Button
-              icon={<Download size={16} />}
-              type="text"
-              shape="circle"
-              onClick={async (e) => {
-                e.stopPropagation();
+            <DownloadButton
+              onDownload={() => {
                 const key = `download_${record.id}`;
                 let hide: () => void = () => {};
                 try {
@@ -581,10 +619,12 @@ const PromptActivity: FC<props> = ({
           >
             {/* Minimal table: no header dividers, header on the table surface, 64px rows. */}
             <ConfigProvider theme={{ components: { Table: { headerSplitColor: "transparent", headerBg: "transparent", cellPaddingBlockMD: 4 } } }}>
+            <AnimatedRows rows={getData.data} rowKey={(row) => row.id}>
             <Table
               rowKey="id"
               columns={columns}
               dataSource={getData.data}
+              components={animatedTableComponents}
               pagination={false}
               size="middle"
               scroll={{ x: 640 }}
@@ -597,6 +637,7 @@ const PromptActivity: FC<props> = ({
                 ),
               }}
             />
+            </AnimatedRows>
             </ConfigProvider>
           </div>
 

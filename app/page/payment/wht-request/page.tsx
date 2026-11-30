@@ -12,8 +12,8 @@ import {
   Radio,
   Result,
   Select,
-  Spin,
   message,
+  Skeleton,
 } from "antd";
 import dayjs from "dayjs";
 import { useSession } from "next-auth/react";
@@ -91,8 +91,8 @@ const WhtRequestPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-96">
-        <Spin size="large" />
+      <div aria-busy="true" className="p-6">
+        <Skeleton active paragraph={{ rows: 8 }} />
       </div>
     );
   }

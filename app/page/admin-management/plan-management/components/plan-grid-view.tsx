@@ -6,7 +6,6 @@ import {
   Space,
   Tag,
   Typography,
-  Spin,
   Empty,
   Avatar,
   Switch,
@@ -25,6 +24,7 @@ import { Boxes, Coins, Copy, ImageIcon, Users } from "lucide-react";
 import { priceLabel } from "../plan-utils";
 import PlanServices from "@/app/services/plan.service";
 import { axiosCore } from "@/app/lib/axios/axios";
+import LoadingShell, { CardGridSkeleton } from "@/app/components/motion/LoadingShell";
 
 interface PlanGridViewProps {
   loading: boolean;
@@ -63,7 +63,7 @@ const handleStatusChange = async (planId: string, checked: boolean) => {
 
   return (
     <div className="rounded-lg overflow-hidden ">
-      <Spin spinning={loading}>
+      <LoadingShell loading={loading} skeleton={<CardGridSkeleton count={6} minWidth={280} height={320} />}>
         {filteredData.length === 0 ? (
           <div className="flex items-center justify-center py-16">
             <Empty description="No plans found" />
@@ -290,7 +290,7 @@ const handleStatusChange = async (planId: string, checked: boolean) => {
             })}
           </div>
         )}
-      </Spin>
+      </LoadingShell>
     </div>
   );
 };

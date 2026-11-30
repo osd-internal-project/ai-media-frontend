@@ -35,7 +35,6 @@ import { logout } from "@/app/lib/logout";
 import { aiCaveColors, getThemeConfig } from "@/app/theme/themeConfig";
 import { ICreditBalance, IOrganization } from "@/app/common/organization.type";
 import useResponsive from "@/app/hooks/useResponsive";
-import { formatCompactNumber } from "@/app/utils/format";
 import { canSeeBilling } from "@/app/utils/permissions";
 import ThemeToggleButton from "../ThemeToggleButton";
 import InvitationBell from "./InvitationBell";
@@ -45,6 +44,7 @@ import { usePageHeader } from "@/app/context/PageHeaderContext";
 import "./LayoutStyle.css";
 import { User ,Users} from "lucide-react";
 import Link from "next/link";
+import CreditCounter from "./CreditCounter";
 
 const { Text } = Typography;
 const { Header } = Layout;
@@ -414,8 +414,12 @@ export function PrivateHeader({
                 whiteSpace: "nowrap",
               }}
             >
-              {formatCompactNumber(creditBalance?.currentCycleBalance)} +{" "}
-              {formatCompactNumber(creditBalance?.onTopBalance)}
+              <CreditCounter
+                cycle={Number(creditBalance?.currentCycleBalance ?? 0)}
+                onTop={Number(creditBalance?.onTopBalance ?? 0)}
+                spendColor={semantic.colorInfoText ?? semantic.colorInfo ?? "currentColor"}
+                gainColor={semantic.colorSuccessText ?? semantic.colorSuccess ?? "currentColor"}
+              />
             </Text>
             {!isMobile && !isTablet ? (
               <Progress

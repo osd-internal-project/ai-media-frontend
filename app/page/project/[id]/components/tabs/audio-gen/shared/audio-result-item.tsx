@@ -14,6 +14,7 @@ import AudioPlayer from "../../../shared/audio-player";
 import ImageSmartReference from "../../image-gen/shared/image-smart-reference";
 import { Message, isAudioLoading } from "./audio.types";
 import SwatchTag, { jobCode } from "../../../shared/swatch-tag";
+import { FavoriteBurst } from "@/app/components/motion/Feedback";
 
 interface Props {
   message: Message;
@@ -193,11 +194,13 @@ const AudioResultItem: FC<Props> = ({
                     type="text"
                     aria-label={audio.status ? "Remove from favorites" : "Add to favorites"}
                     icon={
-                      audio.status ? (
+                      <FavoriteBurst on={!!audio.status}>
+                      {audio.status ? (
                         <StarFilled style={{ color: semantic.colorWarning }} />
                       ) : (
                         <StarOutlined />
-                      )
+                      )}
+                      </FavoriteBurst>
                     }
                     onClick={() =>
                       onShareAudio(message.taskId, audio.id!, !!audio.status)

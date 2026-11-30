@@ -21,6 +21,7 @@ import {
   Spin,
   Tag,
   message,
+  Skeleton,
 } from "antd";
 import Script from "next/script";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -518,8 +519,8 @@ export default function CheckoutClient() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-96">
-        <Spin size="large" />
+      <div aria-busy="true" className="p-6">
+        <Skeleton active paragraph={{ rows: 8 }} />
       </div>
     );
   }

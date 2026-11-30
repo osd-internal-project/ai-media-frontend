@@ -4,6 +4,7 @@ import { Button, Flex, Form, Mentions, Typography } from "antd";
 import type { ChatGenerateType } from "@/app/services/chat-assistant.types";
 import AssistantModal from "../../../../assistant/assistant-modal";
 import { useChatAssistantEnabled } from "@/app/hooks/useChatAssistantEnabled";
+import MentionChips from "@/app/components/motion/MentionChips";
 
 type Props = {
   semantic: Record<string, any>;
@@ -120,9 +121,19 @@ export default function PromptSection({
         />
       </Form.Item>
 
+      <MentionChips prompt={promptText} options={mentionOptions} tint={`${semantic.colorPrimary}1F`} />
+
       <Flex justify="space-between" align="center">
         <Typography.Text
-          style={{ fontSize: 10, color: semantic.colorTextSecondary }}
+          style={{
+            fontSize: 10,
+            // motion-spec 4.10: the counter warns once the prompt (plus kit text) passes 90% of the limit.
+            color:
+              promptText.length + kitChars >= maxLength * 0.9
+                ? semantic.colorWarningText
+                : semantic.colorTextSecondary,
+            transition: "color 0.2s ease",
+          }}
         >
           {promptText.length}
           {kitChars > 0 && ` + kit ${kitChars}`}/{maxLength}

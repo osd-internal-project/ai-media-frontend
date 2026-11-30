@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Button, Dropdown, Row, Table } from "antd";
 import {
   TeamOutlined,
@@ -9,6 +9,10 @@ import { IProject } from "@/app/common/project.type";
 import useResponsive from "@/app/hooks/useResponsive";
 import { formatNumber } from "@/app/utils/format";
 import { ProjectStatusPill } from "./project-grid-view";
+import RevealBar from "@/app/components/motion/RevealBar";
+import { motion } from "motion/react";
+import { spring } from "@/app/lib/motion";
+import CountUpText from "@/app/components/motion/CountUpText";
 
 interface ProjectListViewProps {
   projects: IProject[];
@@ -34,17 +38,10 @@ const ProjectListView: React.FC<ProjectListViewProps> = ({
   const { isMobile } = useResponsive();
   const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
 
-  return (
-    <Row
-      style={{ padding: isMobile ? "16px" : "24px", margin: 0, width: "100%" }}
-    >
-      <Table
-        size={isMobile ? "small" : "middle"}
-        dataSource={projects}
-        rowKey="id"
-        pagination={false}
-        scroll={{ x: isMobile ? 700 : 960 }}
-        components={{
+  // Stable cell components: inline ones were a new component type on every render, so each
+  // hover remounted every cell and restarted the count-up and bar reveal inside them.
+  const tableComponents = useMemo(
+    () => ({
           header: {
             cell: (props: any) => (
               <th
@@ -73,7 +70,21 @@ const ProjectListView: React.FC<ProjectListViewProps> = ({
               />
             ),
           },
-        }}
+        }),
+    [semantic, isMobile],
+  );
+
+  return (
+    <Row
+      style={{ padding: isMobile ? "16px" : "24px", margin: 0, width: "100%" }}
+    >
+      <Table
+        size={isMobile ? "small" : "middle"}
+        dataSource={projects}
+        rowKey="id"
+        pagination={false}
+        scroll={{ x: isMobile ? 700 : 960 }}
+        components={tableComponents}
         style={{
           width: "100%",
           borderRadius: 12,
@@ -114,13 +125,19 @@ const ProjectListView: React.FC<ProjectListViewProps> = ({
                   flexDirection: "row",
                 }}
               >
-                <FolderOpenOutlined
-                  style={{
-                    color: semantic.colorTextSecondary,
-                    fontSize: isMobile ? 16 : 20,
-                    marginTop: isMobile ? 1 : 2,
-                  }}
-                />
+                {/* Shared with the grid card's cover: Grid↔List morphs one into the other (motion-spec 4.4). */}
+                <motion.span
+                  layoutId={`project-cover-${record.id}`}
+                  transition={spring.soft}
+                  style={{ display: "inline-flex", marginTop: isMobile ? 1 : 2 }}
+                >
+                  <FolderOpenOutlined
+                    style={{
+                      color: semantic.colorTextSecondary,
+                      fontSize: isMobile ? 16 : 20,
+                    }}
+                  />
+                </motion.span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div
                     style={{
@@ -129,7 +146,10 @@ const ProjectListView: React.FC<ProjectListViewProps> = ({
                       gap: isMobile ? 6 : 8,
                     }}
                   >
-                    <span
+                    <motion.span
+                      layoutId={`project-name-${record.id}`}
+                      layout="position"
+                      transition={spring.soft}
                       style={{
                         fontWeight: 600,
                         fontSize: isMobile ? 13 : 16,
@@ -152,7 +172,7 @@ const ProjectListView: React.FC<ProjectListViewProps> = ({
                     >
                       {text}
                     </a>
-                    </span>
+                    </motion.span>
                     {/* Same pill as the grid card, so status reads alike in both views. */}
                     <ProjectStatusPill deleted={record.status === "deleted"} semantic={semantic} />
                   </div>
@@ -231,7 +251,7 @@ const ProjectListView: React.FC<ProjectListViewProps> = ({
                     {creditTotal > 0 ? (
                       <>
                         {lowCredit ? "Low · " : ""}
-                        {formatNumber(creditLeft)}
+                        <CountUpText value={creditLeft} />
                         <span style={{ fontWeight: 400, color: semantic.colorTextSecondary }}>
                           {" "}left of {formatNumber(creditTotal)}
                         </span>
@@ -241,7 +261,7 @@ const ProjectListView: React.FC<ProjectListViewProps> = ({
                     )}
                   </span>
                   {/* Same bar as the grid: used is grey on the left, what is left is coloured on the right (gold when low). */}
-                  <span
+                  <RevealBar
                     className="project-credit-bar"
                     role="img"
                     aria-label={`${formatNumber(creditLeft)} of ${formatNumber(creditTotal)} credits left`}
@@ -257,9 +277,12 @@ const ProjectListView: React.FC<ProjectListViewProps> = ({
                       />
                     ) : null}
                     {creditTotal > 0 && creditLeft > 0 ? (
-                      <span style={{ flex: 1, background: lowCredit ? semantic.gold : semantic.colorInfoText, opacity: 0.85 }} />
+                      <span
+                        className={lowCredit ? "quota-warn-pulse" : undefined}
+                        style={{ flex: 1, background: lowCredit ? semantic.gold : semantic.colorInfoText, opacity: 0.85 }}
+                      />
                     ) : null}
-                  </span>
+                  </RevealBar>
                 </div>
               );
             },
@@ -287,6 +310,8 @@ const ProjectListView: React.FC<ProjectListViewProps> = ({
               projectActionItems.length > 0 &&
               onClickProjectAction ? (
                 <Dropdown
+                  // motion-spec 4.3: opens from the button's corner (globals.css .pop-origin).
+                  rootClassName="pop-origin"
                   disabled={record.status === "deleted"}
                   menu={{
                     items: projectActionItems,
@@ -331,13 +356,6 @@ const ProjectListView: React.FC<ProjectListViewProps> = ({
               .project-list-row:hover .project-list-action-btn,
               .project-list-row:focus-within .project-list-action-btn {
                 opacity: 1;
-              }
-              .project-list-row .project-credit-bar {
-                animation: projectListCreditReveal 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
-              }
-              @keyframes projectListCreditReveal {
-                from { clip-path: inset(0 100% 0 0); }
-                to { clip-path: inset(0 0 0 0); }
               }
               @media (prefers-reduced-motion: reduce) {
                 .project-list-row .project-credit-bar { animation: none; }

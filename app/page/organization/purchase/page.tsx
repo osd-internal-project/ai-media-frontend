@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Spin } from "antd";
+import { Skeleton } from "antd";
 import PurchaseClient from "./PurchaseClient";
 
 /** Purchase form entry — Suspense wraps the client for useSearchParams. */
@@ -7,8 +7,8 @@ export default function PurchasePage() {
   return (
     <Suspense
       fallback={
-        <div className="flex justify-center items-center h-96">
-          <Spin size="large" />
+        <div aria-busy="true" className="p-6">
+          <Skeleton active paragraph={{ rows: 8 }} />
         </div>
       }
     >

@@ -9,7 +9,6 @@ import {
   Space,
   Tag,
   Flex,
-  Spin,
   Empty,
 } from "antd";
 import { Search, Sparkles, X, ChevronRight, Plus, Music, ImageIcon } from "lucide-react";
@@ -21,6 +20,7 @@ import { aiCaveColors, getThemeConfig } from "@/app/theme/themeConfig";
 import { useRouter } from "next/navigation";
 import { isAudio, isVideo, mentionLabels } from "@/app/utils/prompt-guide-media";
 import PreviewGrid from "@/app/components/preview-grid";
+import { CardGridSkeleton } from "@/app/components/motion/LoadingShell";
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -343,9 +343,9 @@ export default function BrowsePromptModal({
           className="custom-scrollbar"
         >
           {loading ? (
-            <Flex align="center" justify="center" style={{ height: "100%" }}>
-              <Spin size="large" />
-            </Flex>
+            <div aria-busy="true">
+              <CardGridSkeleton count={6} minWidth={220} height={220} />
+            </div>
           ) : filteredGuides.length > 0 ? (
             <div
               style={{

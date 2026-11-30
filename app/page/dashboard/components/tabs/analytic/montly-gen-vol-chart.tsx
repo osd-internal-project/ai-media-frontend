@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from "react";
+import { motion } from "motion/react";
+import { ease } from "@/app/lib/motion";
 import type { IDashboardGeneratedPerMonthAndType } from "@/app/common/dashbaord";
 
 type MonthlyGenVolChartProps = {
@@ -106,6 +108,14 @@ export default function MontlyGenVolChart({
               onMouseMove={() => setHoveredIndex(index)}
               onMouseLeave={() => setHoveredIndex(null)}
             />
+            {/* motion-spec 4.15: each month's stack rises from the baseline, 120ms after the previous one. */}
+            <motion.g
+              initial={{ scaleY: 0 }}
+              whileInView={{ scaleY: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7, delay: index * 0.12, ease: ease.out }}
+              style={{ originY: 1, transformBox: "fill-box" }}
+            >
             <rect
               x={x}
               y={yImage}
@@ -137,6 +147,7 @@ export default function MontlyGenVolChart({
               fill={colors.dream}
               rx={4}
             />
+            </motion.g>
 
             <text
               x={x + barWidth / 2}
