@@ -51,6 +51,13 @@ const CAPABILITIES: Readonly<Record<string, WorkflowModelCapability>> = {
     maxInputs: 8,
     resolutions: ["480p", "720p", "1080p"],
     duration: { min: 4, max: 15 },
+  },  // MiniMax-H3 (doc): frames OR references; reference image ≤ 9 + video ≤ 3 + audio ≤ 3
+  minimaxh3: {
+    acceptsParent: ["image", "video"],
+    frames: "optional",
+    maxInputs: 15,
+    resolutions: ["768P"],
+    duration: { min: 4, max: 15 },
   },
 };
 
