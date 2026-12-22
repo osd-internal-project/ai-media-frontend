@@ -11,6 +11,7 @@ import { Button } from "antd";
 import {
   Box,
   Building2,
+  ChartColumn,
   Cpu,
   FileText,
   KeyRound,
@@ -110,6 +111,13 @@ const adminTabs: AdminTabItem[] = [
     href: "/page/admin-management/integration-keys",
     matchers: ["/integration-keys"],
     icon: <KeyRound size={16} />,
+  },
+  {
+    key: "usage-cost",
+    label: "Usage & Cost",
+    href: "/page/admin-management/usage-cost",
+    matchers: ["/usage-cost"],
+    icon: <ChartColumn size={16} />,
   },
 ];
 
