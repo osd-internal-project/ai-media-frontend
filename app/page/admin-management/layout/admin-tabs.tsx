@@ -64,6 +64,13 @@ const adminTabs: AdminTabItem[] = [
     icon: <Cpu size={16} />,
   },
   {
+    key: "usage-cost",
+    label: "Usage & Cost",
+    href: "/page/admin-management/usage-cost",
+    matchers: ["/usage-cost"],
+    icon: <ChartColumn size={16} />,
+  },
+  {
     key: "coupon-management",
     label: "Coupons",
     href: "/page/admin-management/coupon-management",
@@ -111,13 +118,6 @@ const adminTabs: AdminTabItem[] = [
     href: "/page/admin-management/integration-keys",
     matchers: ["/integration-keys"],
     icon: <KeyRound size={16} />,
-  },
-  {
-    key: "usage-cost",
-    label: "Usage & Cost",
-    href: "/page/admin-management/usage-cost",
-    matchers: ["/usage-cost"],
-    icon: <ChartColumn size={16} />,
   },
 ];
 
