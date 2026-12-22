@@ -26,6 +26,7 @@ import Seeda1Input from "./version/seedance1/chat-video-input";
 import Seeda2Input from "./version/seedance2/chat-video-input";
 import Mmh3Input from "./version/minimaxh3/chat-video-input";
 import { getVideoModelConfig } from "../../tab-layout/model-registry";
+import UnsupportedModelPanel from "../../tab-layout/unsupported-model-panel";
 
 /** Maps a model's `sendConfig.type` → form component. Payload config is sourced
  *  from the shared model-registry so it cannot drift from the workflow. */
@@ -40,7 +41,7 @@ const VideoFormRenderer: FC<VideoFormManagerProps> = (props) => {
   const config = getVideoModelConfig(props.selectedAIModel);
   const FormComponent = formComponentByType[type];
 
-  if (!config || !FormComponent) return <></>;
+  if (!config || !FormComponent) return <UnsupportedModelPanel tabType="video" />;
 
   return (
     <ChatGenerateVideo

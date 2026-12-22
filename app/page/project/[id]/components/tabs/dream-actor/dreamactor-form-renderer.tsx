@@ -5,6 +5,7 @@ import ChatGenerateDreamactor, {
 } from "./chat-generate-dreamactor";
 import type { DreamactorModelConfig } from "../../tab-layout/types/generator-config.type";
 import { dreac1Config } from "./version/dreamactor/config";
+import UnsupportedModelPanel from "../../tab-layout/unsupported-model-panel";
 import ChatDreamactorInput from "./version/dreamactor/chat-dreamactor-input";
 
 /** Registry maps selectedAIModel.description (lowercase) → { config, FormComponent }.
@@ -22,7 +23,7 @@ const dreamactorModelRegistry: Record<
 const DreamactorFormRenderer: FC<DreamactorChatProps> = (props) => {
   const type = props.selectedAIModel?.sendConfig?.type || "";
   const entry = dreamactorModelRegistry[type];
-  if (!entry) return <></>;
+  if (!entry) return <UnsupportedModelPanel tabType="dreamactor" />;
   return (
     <ChatGenerateDreamactor
       {...props}

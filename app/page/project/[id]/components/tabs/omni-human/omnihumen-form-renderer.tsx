@@ -5,6 +5,7 @@ import ChatGenerateOmnihumen, {
 } from "./chat-generate-omnihumen";
 import type { OmniModelConfig } from "../../tab-layout/types/generator-config.type";
 import { omih1Config } from "./version/omnihuman/config";
+import UnsupportedModelPanel from "../../tab-layout/unsupported-model-panel";
 import ChatOmnihumenInput from "./version/omnihuman/chat-omnihumen-input";
 
 /** Registry maps selectedAIModel.description (lowercase) → { config, FormComponent }.
@@ -22,7 +23,7 @@ const omniModelRegistry: Record<
 const OmnihumenFormRenderer: FC<OmniHumanChatProps> = (props) => {
   const type = props.selectedAIModel?.sendConfig?.type || "";
   const entry = omniModelRegistry[type];
-  if (!entry) return <></>;
+  if (!entry) return <UnsupportedModelPanel tabType="omnihumen" />;
   return (
     <ChatGenerateOmnihumen
       {...props}

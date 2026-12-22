@@ -1,4 +1,4 @@
-import React, { useState, type CSSProperties } from "react";
+import React, { useEffect, useState, type CSSProperties } from "react";
 import { formPanel } from "@/app/theme/surface";
 import {
   Button,
@@ -89,6 +89,9 @@ type Props = {
   onRemoveFileMuti: (file: UploadFile) => Promise<void>;
   projectId: string;
 };
+
+/** Seconds this form offers. */
+const DURATION_RANGE = { min: 4, max: 12 };
 
 export default function ChatVideoInput(props: Props) {
   const {
@@ -181,9 +184,13 @@ export default function ChatVideoInput(props: Props) {
     }
   };
 
+  // the previous model can leave a resolution (e.g. MiniMax-H3's 768P) this map does not have
+  const sizeMapFor = (resolution: string) =>
+    RATIO_SIZE_MAP[resolution] ?? RATIO_SIZE_MAP["720p"];
+
   const handleRatioChange = (ratio: string) => {
     setSelectedRatio(ratio);
-    const baseSize = RATIO_SIZE_MAP[selectedResolution][ratio];
+    const baseSize = sizeMapFor(selectedResolution)[ratio];
     if (!baseSize) return;
 
     const scaleFactor = selectedResolution === "4k" ? 1.414 : 1;
@@ -198,7 +205,7 @@ export default function ChatVideoInput(props: Props) {
     setSelectedResolution(resolution);
     form.setFieldValue("resolution", resolution);
 
-    const baseSize = RATIO_SIZE_MAP[resolution][selectedRatio];
+    const baseSize = sizeMapFor(resolution)[selectedRatio];
     if (!baseSize) return;
 
     // const scaleFactor = resolution === "720p" ? 1.414 : 1;
@@ -209,7 +216,21 @@ export default function ChatVideoInput(props: Props) {
     form.setFieldsValue({ width: newWidth, height: newHeight });
   };
 
-  const ratioOptions = Object.keys(RATIO_SIZE_MAP[selectedResolution]).map(
+  // Switching model can leave values this form does not offer — snap them back into range.
+  useEffect(() => {
+    if (!RATIO_SIZE_MAP[selectedResolution]) handleResolutionChange("720p");
+    const clamped = Math.min(
+      Math.max(selectedDuration, DURATION_RANGE.min),
+      DURATION_RANGE.max,
+    );
+    if (clamped !== selectedDuration) {
+      setSelectedDuration(clamped);
+      form.setFieldValue("duration", clamped);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedModel?.id]);
+
+  const ratioOptions = Object.keys(sizeMapFor(selectedResolution)).map(
     (ratio) => ({
       label: ratio,
       key: ratio,
@@ -488,8 +509,8 @@ export default function ChatVideoInput(props: Props) {
                     </Typography.Text>
                   </Flex>
                   <Slider
-                    min={4}
-                    max={12}
+                    min={DURATION_RANGE.min}
+                    max={DURATION_RANGE.max}
                     value={selectedDuration}
                     onChange={(value) => {
                       if (typeof value === "number") {

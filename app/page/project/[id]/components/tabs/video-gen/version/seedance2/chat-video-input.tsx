@@ -163,9 +163,13 @@ export default function ChatVideoInput(props: Props) {
     }
   };
 
+  // the previous model can leave a resolution (e.g. MiniMax-H3's 768P) this map does not have
+  const sizeMapFor = (resolution: string) =>
+    RATIO_SIZE_MAP[resolution] ?? RATIO_SIZE_MAP["720p"];
+
   const handleRatioChange = (ratio: string) => {
     setSelectedRatio(ratio);
-    const baseSize = RATIO_SIZE_MAP[selectedResolution][ratio];
+    const baseSize = sizeMapFor(selectedResolution)[ratio];
     if (!baseSize) return;
 
     const scaleFactor = selectedResolution === "4k" ? 1.414 : 1;
@@ -180,7 +184,7 @@ export default function ChatVideoInput(props: Props) {
     setSelectedResolution(resolution);
     form.setFieldValue("resolution", resolution);
 
-    const baseSize = RATIO_SIZE_MAP[resolution][selectedRatio];
+    const baseSize = sizeMapFor(resolution)[selectedRatio];
     if (!baseSize) return;
 
     // const scaleFactor = resolution === "720p" ? 1.414 : 1;
@@ -226,7 +230,7 @@ export default function ChatVideoInput(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedModel?.id]);
 
-  const ratioOptions = Object.keys(RATIO_SIZE_MAP[selectedResolution]).map(
+  const ratioOptions = Object.keys(sizeMapFor(selectedResolution)).map(
     (ratio) => ({
       label: ratio,
       key: ratio,

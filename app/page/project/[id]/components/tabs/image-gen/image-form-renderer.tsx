@@ -4,6 +4,7 @@ import ChatGenerateImage, {
   type ImageInputProps,
 } from "./chat-generate-image";
 import { getImageModelConfig } from "../../tab-layout/model-registry";
+import UnsupportedModelPanel from "../../tab-layout/unsupported-model-panel";
 import ChatImageInput from "./version/seedream1/chat-image-input";
 import ChatImageInputSeedream2 from "./version/seedream2/chat-image-input";
 import ChatImageInputSeedream3 from "./version/seedream3/chat-image-input";
@@ -21,7 +22,7 @@ const ImageFormRenderer: FC<ImageChatProps> = (props) => {
   const config = getImageModelConfig(props.selectedAIModel);
   const FormComponent = formComponentByType[type];
 
-  if (!config || !FormComponent) return <></>;
+  if (!config || !FormComponent) return <UnsupportedModelPanel tabType="image" />;
 
   return (
     <ChatGenerateImage

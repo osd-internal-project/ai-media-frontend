@@ -3,6 +3,7 @@ import { TMasterModelType } from "@/app/common/master-model-type.type";
 import ChatGenerateAudio, { AudioInputProps } from "./chat-generate-audio";
 import SeedAudio1Input from "./version/seedaudio1/chat-audio-input";
 import { getAudioModelConfig } from "../../tab-layout/model-registry";
+import UnsupportedModelPanel from "../../tab-layout/unsupported-model-panel";
 
 export interface AudioFormRendererProps {
   teamView: boolean;
@@ -25,7 +26,7 @@ const AudioFormRenderer: FC<AudioFormRendererProps> = (props) => {
   const config = getAudioModelConfig(props.selectedAIModel);
   const FormComponent = formComponentByType[type];
 
-  if (!config || !FormComponent) return <></>;
+  if (!config || !FormComponent) return <UnsupportedModelPanel tabType="audio" />;
 
   return (
     <ChatGenerateAudio
